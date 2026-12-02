@@ -26,6 +26,13 @@
 - [ ] 统一评测协议:val 选型、test 报告;**AP_small(area<32²)单独汇报**,证明提升来自小目标
 - [ ] 结论:双模型分组(B1)是工程妥协还是真有优势 → 写进报告讨论
 
+## 2.5 创新点:插值噪声感知训练(优先级见 docs/innovation-plan.md ②)
+
+- [x] 数据考证:LS 原始导出的稀疏 sequence = 关键帧,可恢复(2026-12-02)
+- [ ] 从 LS 导出 yolo-train / yolo-test 最新 JSON(进行中)
+- [ ] 关键帧/插值帧标记生成脚本(按视频 stem + 帧号对齐,fps scale 参照 lsexport.py)
+- [ ] 插值框降权 loss / teacher-student 自精化实验
+
 ## 3. 创新点一:类不平衡处理
 
 - [ ] 小类(short_brush 2.1k 框 vs hand 28.8k,差 14×)copy-paste 增强
