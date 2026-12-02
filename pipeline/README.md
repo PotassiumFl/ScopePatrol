@@ -11,6 +11,7 @@ pipeline/
   00_build_unified.py  # 两组合并为统一 6 类数据集(硬链接,零拷贝)→ ../cleansight-yolo/unified_6cls/
   01_train.py          # 各组训练 → runs/<组>/weights/best.pt
   02_validate.py       # 验证集指标 + 验收 PASS/FAIL → runs/<组>/acceptance_report.md
+  03_build_keyflags.py # 逐框标记关键帧/插值帧(噪声感知训练用)→ ../cleansight-yolo/keyflags/
   config.yaml       # 唯一配置入口:分组 / 超参 / 验收阈值
   requirements.txt
   utils/            # common.py(路径与配置)、stats.py(标签分布统计)
