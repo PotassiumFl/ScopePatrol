@@ -32,13 +32,20 @@ EPS = 0.03          # 百分比容差:框坐标一致判定(0.03% ≈ 像素级)
 
 
 def load_keyframes():
-    index = {}
+    """返回 ({视频前缀: {类: 框}}, {task_id: 视频前缀})。
+
+    文件名两种约定:
+      train/val 轨道: {seq}_{8位hash}-cli_{帧号}     → 按 hash 前缀索引
+      test 基准轨道: t{task_id}_{帧号}               → 按 LS task id 索引
+    """
+    index, task2prefix = {}, {}
     for p in sorted(EXPORT_DIR.glob('project-*.json')):
         for task in json.load(open(p, encoding='utf-8')):
             video = (task.get('data') or {}).get('video', '')
             if not video:
                 continue
             prefix = Path(video).name.split('-')[0]
+            task2prefix[task.get('id')] = prefix
             by_cls = index.setdefault(prefix, {})
             for ann in task.get('annotations') or []:
                 for res in ann.get('result') or []:
@@ -51,7 +58,7 @@ def load_keyframes():
                     boxes = by_cls.setdefault(labs[0], [])
                     for k in v.get('sequence', []):
                         boxes.append((k['x'], k['y'], k['width'], k['height']))
-    return index
+    return index, task2prefix
 
 
 def to_ls_percent(cx, cy, w, h):
@@ -70,8 +77,8 @@ def main():
     global EXPORT_DIR
     if len(sys.argv) > 1:
         EXPORT_DIR = Path(sys.argv[1])
-    kfx = load_keyframes()
-    print('关键帧索引: %d 个视频' % len(kfx))
+    kfx, task2prefix = load_keyframes()
+    print('关键帧索引: %d 个视频(含 %d 个 task id 映射)' % (len(kfx), len(task2prefix)))
 
     stats = {n: [0, 0] for n in NAMES}
     for split in SPLITS:
@@ -80,7 +87,11 @@ def main():
         out_dir.mkdir(parents=True, exist_ok=True)
         files = 0
         for lbl in sorted(lbl_dir.glob('*.txt')):
-            prefix = lbl.stem.split('-')[0].split('_', 1)[-1]
+            stem = lbl.stem
+            if stem.startswith('t') and stem.split('_', 1)[0][1:].isdigit():
+                prefix = task2prefix.get(int(stem.split('_', 1)[0][1:]))   # t{task_id}_{frame}
+            else:
+                prefix = stem.split('-')[0].split('_', 1)[-1]              # {seq}_{hash}-cli_{frame}
             by_cls = kfx.get(prefix)
             if by_cls is None:
                 print('  [warn] %s: 视频前缀 %s 不在导出中' % (lbl.name, prefix))

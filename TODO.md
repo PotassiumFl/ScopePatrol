@@ -30,9 +30,9 @@
 
 - [x] 数据考证:LS 原始导出的稀疏 sequence = 关键帧,可恢复(2026-12-02)
 - [ ] 从 LS 导出 yolo-train / yolo-test 最新 JSON(进行中)
-- [x] 关键帧/插值帧标记生成脚本(03_build_keyflags.py,坐标精确匹配法,无需 fps 换算;train/val 全覆盖)
-  - 全量统计:**32% 关键帧框 / 68% 插值框**;hand 仅 9.3% 关键率,short_brush 17%
-  - 遗留:test 集 tNN 命名的 benchmark 轨道视频不在已导出的两个 LS 项目中(可选:导出 yolo-test 项目补齐;训练不受影响)
+- [x] 关键帧/插值帧标记生成脚本(03_build_keyflags.py,坐标精确匹配法,无需 fps 换算)
+  - 全量统计(含 test 基准轨道,按 LS task id 命名匹配):**31.2% 关键帧框 / 68.8% 插值框**;hand 9.8%、short_brush 20.1% 关键率
+- [ ] ⚠️ fps 漂移红线(cleansight 踩过的坑):LS 帧号(标注端 fps,常 24)≠ 数据集帧号(真实解码帧);**任何要用 LS 帧号的脚本必须经 lsexport.py 的 fps_scale 换算**。当前脚本(00/03)均用文件名/坐标匹配,不接触帧号换算,安全;未来 demo 回拼视频输出 fps 按 源fps/stride≈7.5 计算
 - [ ] 插值框降权 loss / teacher-student 自精化实验
 
 ## 3. 创新点一:类不平衡处理
