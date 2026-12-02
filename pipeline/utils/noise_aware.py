@@ -12,7 +12,6 @@ NoiseAwareLoss 对插值帧图像的三项损失乘 w = fk*1 + (1-fk)*lambda。
     python 01_train.py unified_6cls --noise-aware --exp C2b-smoke --epochs 1 --batch 4
   报错则退回路径 A,并对照安装版 site-packages/ultralytics/utils/loss.py 核对签名。
 """
-import os
 import shutil
 from pathlib import Path
 
@@ -24,50 +23,8 @@ from ultralytics.utils.loss import v8DetectionLoss, BboxLoss, make_anchors
 from ultralytics.utils.metrics import bbox_iou
 from ultralytics.utils.tal import bbox2dist
 
-
-# ---------------------------------------------------------------- 路径 A
-
-def keyframe_fraction(label_path, flags_root):
-    """该标签文件对应图像的关键帧框占比;无标记/无框返回 1.0(视为可信)。"""
-    split = Path(label_path).parent.name
-    fp = Path(flags_root) / split / (Path(label_path).stem + ".txt")
-    if not fp.exists():
-        return 1.0
-    flags = [l.strip() for l in fp.read_text(encoding="utf-8").splitlines() if l.strip()]
-    if not flags:
-        return 1.0
-    return sum(1 for f in flags if f == "1") / len(flags)
-
-
-def build_filtered_dataset(src, dst, flags_root, threshold=0.5):
-    """路径 A:按关键帧占比过滤(硬链接图片 + 拷标签),并改写 data.yaml 的 path。"""
-    src, dst = Path(src), Path(dst)
-    if dst.exists():
-        shutil.rmtree(dst)
-    kept = total = 0
-    for split in ("train", "val", "test"):
-        (dst / "images" / split).mkdir(parents=True, exist_ok=True)
-        (dst / "labels" / split).mkdir(parents=True, exist_ok=True)
-        for lbl in sorted((src / "labels" / split).glob("*.txt")):
-            total += 1
-            frac = keyframe_fraction(lbl, flags_root)
-            if lbl.stat().st_size > 0 and frac < threshold:
-                continue
-            kept += 1
-            img = src / "images" / split / (lbl.stem + ".jpg")
-            if img.exists():
-                di = dst / "images" / split / img.name
-                if not di.exists():
-                    try:
-                        os.link(img, di)
-                    except OSError:
-                        shutil.copy2(img, di)
-            shutil.copy2(lbl, dst / "labels" / split / lbl.name)
-    yaml_txt = (src / "data.yaml").read_text(encoding="utf-8")
-    yaml_txt = yaml_txt.replace(str(src.resolve()), str(dst.resolve()))
-    (dst / "data.yaml").write_text(yaml_txt, encoding="utf-8")
-    print(f"{dst.name}: kept {kept}/{total} images (threshold={threshold})")
-    return dst
+# 路径 A(数据级过滤)抽出到纯标准库模块,本地无需 torch 即可运行:
+from utils.kf_filter import keyframe_fraction, build_filtered_dataset
 
 
 # ---------------------------------------------------------------- 路径 B

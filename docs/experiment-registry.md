@@ -21,7 +21,7 @@
 | E12 | E1+E2 组合 | `python 01_train.py unified_6cls --model models/yolo11s-p2.yaml --imgsz 960 --exp E12` | 待跑 |
 | E3 | B0 + SAHI 切片推理(推理侧,无训练) | `python 05_tiled_eval.py runs/B0/weights/best.pt unified_6cls --limit 500` | 待跑 |
 | D | 解耦双检测头 | `python 01_train.py unified_6cls --model models/yolo11s-decoupled.yaml --exp D` | 待跑(先 smoke) |
-| C2a | 噪声感知·数据级(关键帧占比过滤) | 先 `python -c "from utils.noise_aware import build_filtered_dataset; ..."` 生成 kf 数据集再训 | 待跑 |
+| C2a | 噪声感知·数据级(关键帧占比过滤) | 数据集已预生成(见下 C2a 小节) | 待跑 |
 | C2b | 噪声感知·loss 级(插值降权) | `python 01_train.py unified_6cls --noise-aware --exp C2b` | 待跑(先 smoke) |
 | A3 | 小类 copy-paste 增强(创新点①类平衡) | 需写增强脚本,暂缓 | 待做 |
 
@@ -39,7 +39,13 @@ python 01_train.py unified_6cls --noise-aware --exp C2b-smoke --epochs 1 --batch
 models/yolo/detect/train.py 对照修改 `utils/dualhead.py` / `utils/noise_aware.py` 的对应行;
 E1(yaml 标准)和 C2a(纯数据)不依赖这些接口,不会失败。
 
-## C2a 数据集生成(一次性)
+## C2a 预生成数据集(2026-12-02,utils/kf_filter.py)
+
+- kf30:16,699/35,113 图(47.6%)— python 01_train.py unified_6cls_kf30 --exp C2a-t30
+- kf50:9,421 图(26.8%)— python 01_train.py unified_6cls_kf50 --exp C2a
+- kf70:2,477 图(7.1%)— 样本偏少,仅作阈值消融上界参考,警惕过拟合
+
+## C2a 数据集生成(手动重建时)
 
 ```bash
 cd pipeline
