@@ -19,7 +19,7 @@
 | E1 | B0 + P2 检测头 | `python 01_train.py unified_6cls --model models/yolo11s-p2.yaml --exp E1` | 待跑 |
 | E2 | B0 + 高分辨率 960 | `python 01_train.py unified_6cls --imgsz 960 --exp E2` | 待跑 |
 | E12 | E1+E2 组合 | `python 01_train.py unified_6cls --model models/yolo11s-p2.yaml --imgsz 960 --exp E12` | 待跑 |
-| E3 | B0 + SAHI 切片推理(推理侧,无训练) | 见 TODO §2,推理脚本待写 | 待做 |
+| E3 | B0 + SAHI 切片推理(推理侧,无训练) | `python 05_tiled_eval.py runs/B0/weights/best.pt unified_6cls --limit 500` | 待跑 |
 | D | 解耦双检测头 | `python 01_train.py unified_6cls --model models/yolo11s-decoupled.yaml --exp D` | 待跑(先 smoke) |
 | C2a | 噪声感知·数据级(关键帧占比过滤) | 先 `python -c "from utils.noise_aware import build_filtered_dataset; ..."` 生成 kf 数据集再训 | 待跑 |
 | C2b | 噪声感知·loss 级(插值降权) | `python 01_train.py unified_6cls --noise-aware --exp C2b` | 待跑(先 smoke) |
@@ -47,6 +47,13 @@ python -c "from utils.noise_aware import build_filtered_dataset; from utils.comm
 python 01_train.py unified_6cls_kf50 --exp C2a
 # 阈值消融:0.3 / 0.7 再各一版(C2a-t30 / C2a-t70)
 ```
+
+## 配套分析/可视化(实验出结果后跑)
+
+- FPN 层级证据图:`04_fpn_stats.py unified_6cls [weights]`(GT 侧现在就能跑)
+- 画廊/混淆矩阵/尺度-召回:`06_visualize.py runs/<exp>/weights/best.pt unified_6cls`
+- demo 视频:`07_stitch_demo.py runs/<exp>/weights/best.pt --video b004acff --split val`
+- 论文主表:`08_collect_results.py`
 
 ## 已完成实验记录
 
