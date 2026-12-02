@@ -14,12 +14,12 @@
 ## 1. Baseline(必做,报告的对照基线)
 
 - [ ] **B0 主 baseline**:单模型 6 类,yolo11s @640,**ultralytics 全默认超参/默认增强**,不加任何自设计模块;训练预算(epochs/patience)与后续实验严格一致,保证公平
-- [ ] **B1**:双模型分组(曦源现状:group1 + group2 各一套 yolo11s @640)
+- [ ] **B1**:双模型分组(曦源现状:group1 + group2 各一套 yolo11s @640)— 命令:01_train.py group1_large group2_small --exp B1
 - [ ] 汇总两组 baseline 的逐类 AP / AP_small / mAP@0.5 / mAP@0.5:0.95 / FPS / 参数量
 
-## 2. 对比实验(核心:同图 ~40× 尺度悬殊怎么解)
+## 2. 对比实验(核心:同图 ~40× 尺度悬殊怎么解;实验编号见 docs/experiment-registry.md)
 
-- [ ] **E1**:单模型 + **P2 检测头**(4× 下采样)— 自定义 yolo11-p2 结构
+- [ ] **E1**:单模型 + **P2 检测头**(4× 下采样)— yaml 已写好(models/yolo11s-p2.yaml)
 - [ ] **E2**:单模型 + **高分辨率训练**(960 / 1280)
 - [ ] **E3**:单模型 + **切片推理**(SAHI 式 tile + 合并;训练 @640,推理切块)
 - [ ] E1+E2 组合(P2 + 960)是否最优
@@ -33,7 +33,7 @@
 - [x] 关键帧/插值帧标记生成脚本(03_build_keyflags.py,坐标精确匹配法,无需 fps 换算)
   - 全量统计(含 test 基准轨道,按 LS task id 命名匹配):**31.2% 关键帧框 / 68.8% 插值框**;hand 9.8%、short_brush 20.1% 关键率
 - [ ] ⚠️ fps 漂移红线(cleansight 踩过的坑):LS 帧号(标注端 fps,常 24)≠ 数据集帧号(真实解码帧);**任何要用 LS 帧号的脚本必须经 lsexport.py 的 fps_scale 换算**。当前脚本(00/03)均用文件名/坐标匹配,不接触帧号换算,安全;未来 demo 回拼视频输出 fps 按 源fps/stride≈7.5 计算
-- [ ] 插值框降权 loss / teacher-student 自精化实验
+- [ ] 插值框降权 loss / teacher-student 自精化实验(C2a 数据级零风险;C2b loss 级为研究代码,先 smoke test;代码已写好:utils/noise_aware.py)
 
 ## 3. 创新点一:类不平衡处理
 

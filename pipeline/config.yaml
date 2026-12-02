@@ -14,6 +14,10 @@ train:
   batch: 16
   patience: 20         # 连续多少 epoch 无提升则早停
 
+# 噪声感知训练(创新点② 路径 B)参数
+noise_aware:
+  lambda: 0.5          # 插值帧图像的损失权重 λ(0=完全忽略,1=不加权)
+
 # 验收标准(04_validate 判 PASS/FAIL 用,数据/模型迭代后收紧)。
 acceptance:
   overall_map50: 0.5       # 整体 mAP@0.5 下限
