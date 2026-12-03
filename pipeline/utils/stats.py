@@ -27,6 +27,7 @@ def scan_group(group_dir):
         frames = boxes = 0
         cls_frames = defaultdict(int)
         cls_boxes = defaultdict(int)
+        cls_areas = defaultdict(list)   # 归一化 w*h,全量,不抽样
         for txt in sorted(d.glob("*.txt")) if d.exists() else []:
             frames += 1
             seen = set()
@@ -34,14 +35,18 @@ def scan_group(group_dir):
                 line = line.strip()
                 if not line:
                     continue
-                cid = int(line.split()[0])
+                parts = line.split()
+                cid = int(parts[0])
                 boxes += 1
                 cls_boxes[cid] += 1
+                if len(parts) >= 5:
+                    cls_areas[cid].append(float(parts[3]) * float(parts[4]))
                 seen.add(cid)
             for cid in seen:
                 cls_frames[cid] += 1
         out[split] = {"frames": frames, "boxes": boxes,
-                      "cls_frames": cls_frames, "cls_boxes": cls_boxes}
+                      "cls_frames": cls_frames, "cls_boxes": cls_boxes,
+                      "cls_areas": cls_areas}
     return out
 
 
@@ -51,19 +56,37 @@ def print_distribution(group, class_names, group_dir=None):
     st = scan_group(group_dir)
     tr, va = st["train"], st["val"]
 
+    def _median(xs):
+        if not xs:
+            return None
+        s = sorted(xs)
+        n = len(s)
+        m = n // 2
+        return s[m] if n % 2 else (s[m - 1] + s[m]) / 2
+
     print(f"\n=== 样本分布 · {group}  (训练帧粒度,扫描 {group_dir}/labels) ===")
-    print(f"{'类别':<22} {'train帧':>8} {'val帧':>7} {'train框':>8} {'val框':>7} {'val帧占比':>9}")
-    print("-" * 66)
+    print(f"{'类别':<22} {'train帧':>8} {'val帧':>7} {'train框':>8} {'val框':>7} {'val帧占比':>9} {'面积中位':>8}")
+    print("-" * 76)
+    medians = []
     for cid, name in enumerate(class_names):
         tf, vf = tr["cls_frames"].get(cid, 0), va["cls_frames"].get(cid, 0)
         tb, vb = tr["cls_boxes"].get(cid, 0), va["cls_boxes"].get(cid, 0)
         ratio = (vf / (tf + vf)) if (tf + vf) else 0.0
-        print(f"{name:<22} {tf:>8} {vf:>7} {tb:>8} {vb:>7} {ratio:>8.0%}")
+        areas = []
+        for split in SPLITS:
+            areas.extend(st[split]["cls_areas"].get(cid, []))
+        med = _median(areas)
+        if med is not None:
+            medians.append(med)
+        med_s = "—" if med is None else f"{med * 100:.2f}%"
+        print(f"{name:<22} {tf:>8} {vf:>7} {tb:>8} {vb:>7} {ratio:>8.0%} {med_s:>8}")
     tf_all, vf_all = tr["frames"], va["frames"]
     tb_all, vb_all = tr["boxes"], va["boxes"]
     ratio_all = (vf_all / (tf_all + vf_all)) if (tf_all + vf_all) else 0.0
-    print("-" * 66)
+    print("-" * 76)
     print(f"{'合计(帧/框)':<22} {tf_all:>8} {vf_all:>7} {tb_all:>8} {vb_all:>7} {ratio_all:>8.0%}")
+    if len(medians) >= 2 and min(medians) > 0:
+        print(f"  全量框面积中位数最大/最小 = {max(medians) / min(medians):.1f}×")
 
     # 提示:与验收口径呼应
     warns = []
