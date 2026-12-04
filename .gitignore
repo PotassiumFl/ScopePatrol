@@ -18,8 +18,13 @@ __pycache__/
 *.pyc
 .venv/
 
-# Training artifacts
-runs/
+# Training artifacts(但保留 results.csv / args.yaml,进度可见 + 提交物(2))
+runs/*
+!runs/**/
+runs/**/*
+!runs/**/results.csv
+!runs/**/args.yaml
+!runs/**/*.md
 datasets/
 *.pt
 
