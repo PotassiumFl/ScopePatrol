@@ -15,7 +15,7 @@
   - LS 原始导出(input/labelstudio/id*.json)的 videorectangle.sequence 是稀疏关键帧(标注员手动下框,间隔 5~500 帧不等,origin: manual)
   - Cleansight_models/outputs/annotations-yolo11/*.json 是模型辅助稠密逐帧标注(带 conf),非关键帧来源
   - 待办:从 LS 导出 yolo-train / yolo-test 项目最新 JSON(用户操作中)
-- 全量标记结果(2026-12-02,03_build_keyflags.py,含 test 基准轨道 tNN/task-id 命名):**31.2% 关键帧框(45,715)/ 68.8% 插值框(100,973)**;逐类关键率:hand 9.8%、scope_control_body 40.9%、scope_mid_section 51.4%、syringe 52.8%、scope_distal_end 54.6%、short_brush 20.1% —— 近 7 成监督信号是线性插值合成,噪声感知训练有充分动机
+- 全量标记结果(2026-12-02,03_build_keyflags.py,含 test 基准轨道 tNN/task-id 命名):**31.2% 关键帧框(45,715)/ 68.8% 插值框(100,973)**;逐类框数(全量口径,与组员修复后的 unified 计数一致):hand 63,032 / scope_control_body 28,122 / scope_mid_section 26,022 / syringe 9,314 / scope_distal_end 16,389 / short_brush 3,809,合计 146,688;逐类关键率:hand 9.8%、scope_control_body 40.9%、scope_mid_section 51.4%、syringe 52.8%、scope_distal_end 54.6%、short_brush 20.1% —— 近 7 成监督信号是线性插值合成,噪声感知训练有充分动机
 - 方法:训练时区分关键帧/插值帧标签,插值框降权或噪声容忍 loss;进阶 teacher-student 自精化
 - 论文产物:消融表 + 插值框 vs 真实目标偏移可视化
 - 成本:主要在数据对齐脚本;确认帧号映射用 lsexport.py 的 fps scale 逻辑(文件名 cli_XXXXXX 即真实帧号)
