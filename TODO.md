@@ -40,7 +40,7 @@
 
 - [ ] **A3 copy-paste**:小类框粘贴增广(brush 3,809 框仅 2.6%)→ 针对 14× 类不平衡;曦源有同名预设
 - [ ] **E4 mosaic_off**:mosaic 把小目标再缩 0.5-1×;曦源探针 distal_end +0.027 → 针对小目标尺度
-- [ ] **A5 条件光照增强**:按 tag_metadata 的 ec_tags(dark/glare_water/overexposed)对困难视频加倍 HSV/亮度扰动 → 针对成像困难;**用数据集独有元标签,和 keyframes 噪声感知同一思想脉络,论文并成"元信息感知训练"小节**
+- [ ] **A5 困难条件子集分析**(修订:ec_tags 仅 test 轨有,训练侧条件增强不可行):最终模型在 dark/glare_water/fast_blur 子集上分别算 AP,量化成像困难的代价 → 论文 discussion;与 keyframes 噪声感知同属"利用数据集元信息"脉络
 - [ ] **A6 scale 抖动**:--scale 0.9 多尺度 → 针对 40× 尺度悬殊
 - [ ] 汇总:一张消融表,每个增强一行(ΔAP 逐类),论文一页讲完——不写成调参
 
