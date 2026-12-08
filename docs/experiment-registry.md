@@ -30,7 +30,7 @@
 | C-tta1 | TTA 推理 | 02_validate 加 augment=True | 待透传 |
 
 | C2b | 噪声感知·loss 级(插值降权) | `python 01_train.py unified_6cls --noise-aware --exp C2b` | 待跑(先 smoke) |
-| A3 | 小类 copy-paste 增强(创新点①类平衡) | 需写增强脚本,暂缓 | 待做 |
+| A3 | copy-paste 增强(粘贴源=keyflags=1 人工框,类均匀采样) | `python 01_train.py unified_6cls_cp --exp A3`(数据集已生成:8,000 增强帧,brush/syr/distal 各 ~5,300 实例) | 待 GPU |
 
 ## Smoke test(研究代码上卡第一步,1 epoch 几分钟)
 
