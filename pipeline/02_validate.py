@@ -53,6 +53,7 @@ def evaluate(group, thr):
         return None, None, None, [f"缺 data.yaml {data}"]
 
     model = YOLO(str(weight))
+    n_params = int(sum(p.numel() for p in model.model.parameters()))
     m = model.val(data=str(data), split="val", save_json=True, verbose=False,
                   project=str(RUNS), name=f"{group}_val", exist_ok=True)
     names = model.names
@@ -63,6 +64,7 @@ def evaluate(group, thr):
         "map50": float(box.map50), "map50_95": float(box.map),
         "precision": float(box.mp), "recall": float(box.mr),
         "ap_small": ap_small, "fps": fps,
+        "params": n_params,
     }
     per_class = []
     for i, cidx in enumerate(list(box.ap_class_index)):
@@ -100,7 +102,8 @@ def write_report(group, overall, per_class, passed, reasons, thr):
              f"| 平均 precision | {overall['precision']:.3f} | — |",
              f"| 平均 recall | {overall['recall']:.3f} | — |",
              f"| AP_small (area<32²) | {_num(overall.get('ap_small'), '.3f')} | — |",
-             f"| 推理 FPS | {_num(overall.get('fps'), '.0f')} | — |", "",
+             f"| 推理 FPS | {_num(overall.get('fps'), '.0f')} | — |",
+             f"| 参数量 | {overall.get('params', '—')} | — |", "",
              "## 逐类指标", "",
              "| 类别 | precision | recall | mAP@0.5 |", "|------|-----------|--------|---------|"]
     for pc in per_class:
@@ -141,7 +144,8 @@ def main():
         print(f"  整体 mAP50={overall['map50']:.3f}  mAP50-95={overall['map50_95']:.3f}  "
               f"P={overall['precision']:.3f}  R={overall['recall']:.3f}  "
               f"AP_small={_num(overall.get('ap_small'), '.3f')}  "
-              f"FPS={_num(overall.get('fps'), '.0f')}")
+              f"FPS={_num(overall.get('fps'), '.0f')}  "
+              f"params={overall.get('params', '—')}")
         for pc in per_class:
             print(f"    {pc['name']:22s} P={pc['precision']:.3f} R={pc['recall']:.3f} "
                   f"mAP50={pc['map50']:.3f}")
