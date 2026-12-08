@@ -24,6 +24,11 @@
 | E3 | B0 + SAHI 切片推理(推理侧,无训练) | `python 05_tiled_eval.py runs/B0/weights/best.pt unified_6cls --limit 500` | 待跑 |
 | D | 解耦双检测头 | `python 01_train.py unified_6cls --model models/yolo11s-decoupled.yaml --exp D` | 待跑(先 smoke) |
 | C2a | 噪声感知·数据级(关键帧占比过滤) | 数据集已预生成(见下 C2a 小节) | 待跑 |
+| C-cap1 | 模型容量 yolo11m | python 01_train.py unified_6cls --weights yolo11m.pt --exp C-cap1 | 待跑 |
+| C-sch1 | 日程包:cos lr + label smoothing + close_mosaic | 透传后 --cos_lr --label_smoothing 0.1 --close_mosaic 10 | 待透传 |
+| C-res1 | 渐进分辨率(640→960 热启动) | --imgsz 960 + resume-weights 透传 | 待透传 |
+| C-tta1 | TTA 推理 | 02_validate 加 augment=True | 待透传 |
+
 | C2b | 噪声感知·loss 级(插值降权) | `python 01_train.py unified_6cls --noise-aware --exp C2b` | 待跑(先 smoke) |
 | A3 | 小类 copy-paste 增强(创新点①类平衡) | 需写增强脚本,暂缓 | 待做 |
 
