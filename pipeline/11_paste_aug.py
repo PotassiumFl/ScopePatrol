@@ -119,7 +119,7 @@ def main():
                         (cx + w / 2) * W, (cy + h / 2) * H))
         new_lines = [l for l in txt.splitlines() if l.strip()]
         for _ in range(PASTE_PER_IMG):
-            c = rng.choice(list(pool))
+            c = rng.choice(list(pool))               # 类均匀采样:稀有类不被源数量淹没
             src_img, (sx1, sy1, sx2, sy2) = rng.choice(pool[c])
             patch = Image.open(src_img).convert("RGB").crop((sx1, sy1, sx2, sy2))
             pw, ph = patch.size
