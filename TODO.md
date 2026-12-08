@@ -6,10 +6,10 @@
 
 - [x] ~~问助教预训练权重~~ → ✅ 已同意允许 COCO 预训练初始化,按原计划执行
 
-- [ ] 租用 GPU(Colab T4 / AutoDL,本机无 NVIDIA 卡),跑通 ultralytics 环境
-- [ ] 确认 `cleansight-yolo` 数据集完整性(group1 35,090 帧 / group2 24,354 帧)
-- [ ] 编写合并脚本:两组合并为统一 6 类数据集(类别重映射 + 统一 data.yaml),供单模型实验用
-- [ ] `utils/stats.py` 跑一遍全量标签统计,把数字固化进报告(现有统计是采样的)
+- [x] 本机 RTX 4090 已跑通 ultralytics(`.venv`,COCO 权重 `pipeline/yolo11s.pt`)
+- [x] 确认 `cleansight-yolo` 数据集完整性(group1 35,090 帧 / group2 24,354 帧)
+- [x] 编写合并脚本:两组合并为统一 6 类数据集(类别重映射 + 统一 data.yaml),供单模型实验用
+- [x] `utils/stats.py` 跑一遍全量标签统计,把数字固化进报告(现有统计是采样的)
 
 ## 1. Baseline(必做,报告的对照基线)
 
