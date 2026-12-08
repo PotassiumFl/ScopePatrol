@@ -14,9 +14,23 @@
 """
 from collections import defaultdict
 
+import yaml
+
 from utils.common import DATASETS, load_config
 
 SPLITS = ("train", "val", "test")
+
+
+def class_names_of(group_dir, fallback):
+    """类别名以该组 data.yaml 的 id 为准。config 里的短名单只在没有 data.yaml 时使用。"""
+    path = group_dir / "data.yaml"
+    if path.exists():
+        names = yaml.safe_load(path.read_text(encoding="utf-8")).get("names")
+        if isinstance(names, dict):
+            return [names[k] for k in sorted(names, key=lambda x: int(x))]
+        if isinstance(names, list):
+            return list(names)
+    return list(fallback)
 
 
 def scan_group(group_dir):
@@ -80,6 +94,10 @@ def print_distribution(group, class_names, group_dir=None):
             medians.append(med)
         med_s = "—" if med is None else f"{med * 100:.2f}%"
         print(f"{name:<22} {tf:>8} {vf:>7} {tb:>8} {vb:>7} {ratio:>8.0%} {med_s:>8}")
+    known = set(range(len(class_names)))
+    extra = sorted(set().union(*(st[s]["cls_boxes"] for s in SPLITS)) - known)
+    for cid in extra:
+        print(f"{'(id ' + str(cid) + ')':<22} 标签里有这个 id,但 data.yaml 没有对应名字")
     tf_all, vf_all = tr["frames"], va["frames"]
     tb_all, vb_all = tr["boxes"], va["boxes"]
     ratio_all = (vf_all / (tf_all + vf_all)) if (tf_all + vf_all) else 0.0
@@ -115,7 +133,7 @@ def main():
         if not gdir.exists():
             print(f"\n[skip] {g}: 无 {gdir}(尚未生成)")
             continue
-        print_distribution(g, class_names, gdir)
+        print_distribution(g, class_names_of(gdir, class_names), gdir)
 
 
 if __name__ == "__main__":
