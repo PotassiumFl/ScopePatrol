@@ -2,9 +2,11 @@
 # ---------------------------------------------------------------------------
 
 # 数据集分组(与 cleansight-yolo/<组>/data.yaml 一致;各组 class id 从 0 开始)。
+# unified_6cls 由 00_build_unified.py 生成;id 只能追加。
 groups:
   group1_large: [hand, scope_control_body, scope_mid_section]
   group2_small: [syringe, scope_distal_end, short_brush]
+  unified_6cls: [hand, scope_control_body, scope_mid_section, syringe, scope_distal_end, short_brush]
 
 # 训练超参
 train:
