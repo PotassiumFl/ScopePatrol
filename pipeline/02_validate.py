@@ -12,7 +12,7 @@
 import sys
 from pathlib import Path
 
-from utils.common import DATASETS, RUNS, load_config
+from utils.common import DATASETS, RUNS, install_dataset_path_fix, load_config
 
 
 def data_yaml_of(group):
@@ -35,6 +35,10 @@ def scale_and_speed(metrics):
         return None, fps
     raw = float(raw)
     return (raw / 100.0 if raw > 1 else raw), fps
+
+
+def _num(value, spec):
+    return "—" if value is None else format(value, spec)
 
 
 def evaluate(group, thr):
@@ -95,10 +99,8 @@ def write_report(group, overall, per_class, passed, reasons, thr):
              f"| mAP@0.5:0.95 | {overall['map50_95']:.3f} | ≥ {thr['overall_map50_95']} |",
              f"| 平均 precision | {overall['precision']:.3f} | — |",
              f"| 平均 recall | {overall['recall']:.3f} | — |",
-             f"| AP_small (area<32²) | {overall['ap_small']:.3f} | — |" if overall.get("ap_small") is not None
-             else "| AP_small (area<32²) | — | — |",
-             f"| 推理 FPS | {overall['fps']:.0f} | — |" if overall.get("fps") is not None
-             else "| 推理 FPS | — | — |", "",
+             f"| AP_small (area<32²) | {_num(overall.get('ap_small'), '.3f')} | — |",
+             f"| 推理 FPS | {_num(overall.get('fps'), '.0f')} | — |", "",
              "## 逐类指标", "",
              "| 类别 | precision | recall | mAP@0.5 |", "|------|-----------|--------|---------|"]
     for pc in per_class:
@@ -115,6 +117,7 @@ def write_report(group, overall, per_class, passed, reasons, thr):
 
 
 def main():
+    install_dataset_path_fix()
     cfg = load_config()
     thr = cfg["acceptance"]
     requested = [a for a in sys.argv[1:] if not a.startswith("-")]
@@ -135,11 +138,10 @@ def main():
             print(f"  [skip] {'; '.join(reasons)}")
             any_fail = True
             continue
-        small = f"{overall['ap_small']:.3f}" if overall.get("ap_small") is not None else "—"
-        fps = f"{overall['fps']:.0f}" if overall.get("fps") is not None else "—"
         print(f"  整体 mAP50={overall['map50']:.3f}  mAP50-95={overall['map50_95']:.3f}  "
               f"P={overall['precision']:.3f}  R={overall['recall']:.3f}  "
-              f"AP_small={small}  FPS={fps}")
+              f"AP_small={_num(overall.get('ap_small'), '.3f')}  "
+              f"FPS={_num(overall.get('fps'), '.0f')}")
         for pc in per_class:
             print(f"    {pc['name']:22s} P={pc['precision']:.3f} R={pc['recall']:.3f} "
                   f"mAP50={pc['map50']:.3f}")
