@@ -36,10 +36,13 @@
 - [ ] ⚠️ fps 漂移红线(cleansight 踩过的坑):LS 帧号(标注端 fps,常 24)≠ 数据集帧号(真实解码帧);**任何要用 LS 帧号的脚本必须经 lsexport.py 的 fps_scale 换算**。当前脚本(00/03)均用文件名/坐标匹配,不接触帧号换算,安全;未来 demo 回拼视频输出 fps 按 源fps/stride≈7.5 计算
 - [ ] 插值框降权 loss / teacher-student 自精化实验(C2a 数据级零风险;C2b loss 级为研究代码,先 smoke test;代码已写好:utils/noise_aware.py)
 
-## 3. 创新点一:类不平衡处理
+## 3. 创新点①的消融矩阵:针对性增强(每个对应一个已诊断的失效模式)
 
-- [ ] 小类(short_brush 2.1k 框 vs hand 28.8k,差 14×)copy-paste 增强
-- [ ] 类别加权采样,对比无增强 baseline 的逐类 AP 变化
+- [ ] **A3 copy-paste**:小类框粘贴增广(brush 3,809 框仅 2.6%)→ 针对 14× 类不平衡;曦源有同名预设
+- [ ] **E4 mosaic_off**:mosaic 把小目标再缩 0.5-1×;曦源探针 distal_end +0.027 → 针对小目标尺度
+- [ ] **A5 条件光照增强**:按 tag_metadata 的 ec_tags(dark/glare_water/overexposed)对困难视频加倍 HSV/亮度扰动 → 针对成像困难;**用数据集独有元标签,和 keyframes 噪声感知同一思想脉络,论文并成"元信息感知训练"小节**
+- [ ] **A6 scale 抖动**:--scale 0.9 多尺度 → 针对 40× 尺度悬殊
+- [ ] 汇总:一张消融表,每个增强一行(ΔAP 逐类),论文一页讲完——不写成调参
 
 ## 4. 创新点二:层级化后处理(部分-整体结构)
 
