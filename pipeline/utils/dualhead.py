@@ -24,7 +24,7 @@ import torch.nn as nn
 import ultralytics.nn.tasks as tasks
 from ultralytics.models.yolo.detect.train import DetectionTrainer
 from ultralytics.nn.modules import Detect
-from ultralytics.nn.tasks import load_checkpoint
+from ultralytics.nn.tasks import DetectionModel, load_checkpoint
 from ultralytics.utils.loss import v8DetectionLoss
 from ultralytics.utils.torch_utils import unwrap_model
 
@@ -181,9 +181,27 @@ class DecoupledTrainer(DetectionTrainer):
         raw.criterion = DecoupledLoss(raw)
 
 
+def _patch_init_criterion():
+    """验证走 EMA 副本,上面没有训练时挂的 criterion,会退回 DetectionModel.init_criterion。"""
+    if getattr(DetectionModel.init_criterion, "_dual_detect", False):
+        return
+    original = DetectionModel.init_criterion
+
+    def init_criterion(self):
+        head = self.model[-1]
+        if isinstance(head, DualDetect):
+            prepare_dual_head(self)
+            return DecoupledLoss(self)
+        return original(self)
+
+    init_criterion._dual_detect = True
+    DetectionModel.init_criterion = init_criterion
+
+
 def register():
     """把 DualDetect 注册进 parse_model,并让它走 Detect 的通道注入分支。"""
     tasks.DualDetect = DualDetect
+    _patch_init_criterion()
     if getattr(tasks.parse_model, "_dual_detect", False):
         return DualDetect
     src = inspect.getsource(tasks.parse_model)
